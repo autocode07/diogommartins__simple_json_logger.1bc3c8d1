@@ -19,7 +19,7 @@ MSG_FIELDNAME = 'msg'
 FILE_PATH_FIELDNAME = 'file_path'
 
 
-class JsonFormatter(logging.Formatter):
+class JsonFormatter():
     level_to_name_mapping = _levelToName
 
     def __init__(self, serializer):
