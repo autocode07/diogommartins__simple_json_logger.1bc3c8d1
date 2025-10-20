@@ -83,56 +83,34 @@ class JsonLogger(logging.Logger):
 
         return handler
 
-    def _log(self,
-             level,
-             msg,
-             args,
-             exc_info=None,
-             extra=None,
-             stack_info=False,
-             flatten=False,
-             serializer_kwargs={}):
+    def _log(self, level, msg, args, exc_info=None, extra=None, stack_info=
+        False, flatten=False, serializer_kwargs={}):
         """
         Low-level logging routine which creates a LogRecord and then calls
         all the handlers of this logger to handle the record.
 
         Overwritten to properly handle log methods kwargs
         """
-        sinfo = None
-        if logging._srcfile:
-            #IronPython doesn't track Python frames, so findCaller raises an
-            #exception on some versions of IronPython. We trap it here so that
-            #IronPython can use logging.
-            try:
-                fn, lno, func, sinfo = self.findCaller(stack_info)
-            except ValueError: # pragma: no cover
-                fn, lno, func = "(unknown file)", 0, "(unknown function)"
-        else: # pragma: no cover
-            fn, lno, func = "(unknown file)", 0, "(unknown function)"
-        if exc_info:
-            if isinstance(exc_info, BaseException):
-                exc_info = (type(exc_info), exc_info, exc_info.__traceback__)
-            elif not isinstance(exc_info, tuple):
-                exc_info = sys.exc_info()
-
-        joined_extra = {}
-        joined_extra.update(self.extra)
-
-        if extra:
-            joined_extra.update(extra)
-
-        record = LogRecord(
-            name=self.name,
-            level=level,
-            pathname=fn,
-            lineno=lno,
-            msg=msg,
-            args=args,
-            exc_info=exc_info,
-            func=func,
-            sinfo=sinfo,
-            extra=joined_extra,
-            flatten=flatten or self.flatten,
-            serializer_kwargs=serializer_kwargs or self.serializer_kwargs
-        )
-        self.handle(record)
+        if self.isEnabledFor(level):
+            # Merge instance extra with method extra
+            merged_extra = self.extra.copy()
+            if extra:
+                merged_extra.update(extra)
+        
+            # Use method flatten if provided, otherwise use instance flatten
+            merged_flatten = flatten or self.flatten
+        
+            # Merge instance serializer_kwargs with method serializer_kwargs
+            merged_serializer_kwargs = self.serializer_kwargs.copy()
+            merged_serializer_kwargs.update(serializer_kwargs)
+        
+            # Find the caller frame
+            fn, lno, func, sinfo = self.findCaller(stack_info)
+        
+            # Create custom LogRecord with additional kwargs
+            record = LogRecord(self.name, level, fn, lno, msg, args, exc_info, func, sinfo,
+                              extra=merged_extra, flatten=merged_flatten, 
+                              serializer_kwargs=merged_serializer_kwargs)
+        
+            # Handle the record with all handlers
+            self.handle(record)
