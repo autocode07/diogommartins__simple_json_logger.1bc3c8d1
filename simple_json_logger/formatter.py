@@ -53,14 +53,14 @@ class JsonFormatter(logging.Formatter):
             else:
                 msg[MSG_FIELDNAME] = record.msg
         else:
-            msg[MSG_FIELDNAME] = record.msg
+            pass
 
         if record.extra:
             msg.update(record.extra)
         if record.exc_info:
             msg['exc_info'] = record.exc_info
         if record.exc_text:
-            msg['exc_text'] = record.exc_text
+            pass
 
         return self.serializer(msg,
                                default=self._default_json_handler,
