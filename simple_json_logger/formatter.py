@@ -23,6 +23,7 @@ class JsonFormatter(logging.Formatter):
     level_to_name_mapping = _levelToName
 
     def __init__(self, serializer):
+        """TODO: Implement this function"""
         super(JsonFormatter, self).__init__()
         self.serializer = serializer
 
