@@ -22,10 +22,6 @@ FILE_PATH_FIELDNAME = 'file_path'
 class JsonFormatter(logging.Formatter):
     level_to_name_mapping = _levelToName
 
-    def __init__(self, serializer):
-        super(JsonFormatter, self).__init__()
-        self.serializer = serializer
-
     @staticmethod
     def _default_json_handler(obj):
         if isinstance(obj, datetime):
@@ -38,6 +34,10 @@ class JsonFormatter(logging.Formatter):
         elif callable(obj):
             return obj()
         return str(obj)
+
+    def __init__(self, serializer):
+        super(JsonFormatter, self).__init__()
+        self.serializer = serializer
 
     def format(self, record):
         msg = {
