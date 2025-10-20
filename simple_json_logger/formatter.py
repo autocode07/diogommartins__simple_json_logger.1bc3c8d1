@@ -40,28 +40,18 @@ class JsonFormatter(logging.Formatter):
         return str(obj)
 
     def format(self, record):
-        msg = {
-            LOGGED_AT_FIELDNAME: datetime.now().strftime(DATETIME_FORMAT),
+        """TODO: Implement this function"""
+        log_data = {
+            LOGGED_AT_FIELDNAME: datetime.fromtimestamp(record.created),
+            LOG_LEVEL_FIELDNAME: self.level_to_name_mapping.get(record.levelno, record.levelname),
+            MSG_FIELDNAME: record.getMessage(),
+            FILE_PATH_FIELDNAME: record.pathname,
             LINE_NUMBER_FIELDNAME: record.lineno,
-            FUNCTION_NAME_FIELDNAME: record.funcName,
-            LOG_LEVEL_FIELDNAME: self.level_to_name_mapping[record.levelno],
-            FILE_PATH_FIELDNAME: record.pathname
+            FUNCTION_NAME_FIELDNAME: record.funcName
         }
-        if record.flatten:
-            if isinstance(record.msg, dict):
-                msg.update(record.msg)
-            else:
-                msg[MSG_FIELDNAME] = record.msg
-        else:
-            msg[MSG_FIELDNAME] = record.msg
-
-        if record.extra:
-            msg.update(record.extra)
+    
+        # Add exception info if present
         if record.exc_info:
-            msg['exc_info'] = record.exc_info
-        if record.exc_text:
-            msg['exc_text'] = record.exc_text
-
-        return self.serializer(msg,
-                               default=self._default_json_handler,
-                               **record.serializer_kwargs)
+            log_data['exc_info'] = record.exc_info
+    
+        return self.serializer(log_data, default=self._default_json_handler)
